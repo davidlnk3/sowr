@@ -160,6 +160,45 @@ def build_tree(generator, examples, root_question, width, depth, seed=0, chat=ch
     return root
 
 
+# --- Rewritten-root baseline ----------------------------------------------------
+
+REWRITE_PROMPT = """You rewrite a decision so that a fast decision model answers it more accurately.
+
+You get the decision and a few example inputs. The decision will be asked about many inputs like these, one input at a time. Rewrite its instructions and the description of each option so they are clearer, more precise and easier to apply.
+
+Rules:
+- Keep every rule and every option. Do not add rules or change what any option means.
+- Do not refer to any example input or to facts from them.
+- Write in the language of the inputs."""
+
+
+def rewrite_root(generator, examples, root, seed=0, chat=chat):
+    """The Generator rewrites a choice or yes/no root decision once, keeping its option labels."""
+    generator = replace(generator, params={**generator.params, "seed": seed})
+    labels = list(root["criteria"])
+    schema = {
+        "type": "object",
+        "properties": {
+            "instructions": {"type": "string"},
+            "criteria": {"type": "object", "properties": {k: {"type": "string"} for k in labels},
+                         "required": labels, "additionalProperties": False},
+        },
+        "required": ["instructions", "criteria"],
+        "additionalProperties": False,
+    }
+    messages = [
+        {"role": "system", "content": REWRITE_PROMPT},
+        {"role": "user", "content": json.dumps({"example_inputs": examples, "decision": root}, ensure_ascii=False)},
+    ]
+
+    def parse(reply):
+        if not reply["instructions"].strip() or set(reply["criteria"]) != set(labels):
+            raise ValueError(f"bad rewrite: {reply}")
+        return {**root, "instructions": reply["instructions"], "criteria": {k: reply["criteria"][k] for k in labels}}
+
+    return _with_retries(generator, messages, schema, parse, chat)
+
+
 # --- Generator-only baseline ----------------------------------------------------
 
 ANSWER_SCHEMA = {

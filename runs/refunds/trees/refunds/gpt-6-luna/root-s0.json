@@ -1,0 +1,9 @@
+{
+  "type": "choice",
+  "instructions": "Choose one outcome for the return request using the rules below. Calculate how many days elapsed between the purchase date and the date the message was sent. Treat the purchase as within a limit when the elapsed time is no greater than that limit. First, reject any request that provides neither a receipt nor an order number. Then apply these rules in order: (1) If the item is defective, give a full refund if it was purchased within 60 days; otherwise reject it. (2) If the item is not defective and was marked final sale, reject it. (3) For any other item: give a full refund if it is unused and was purchased within 30 days; give store credit if it is used and was purchased within 30 days, or if it is unused and was purchased 31–45 days ago; otherwise reject it.",
+  "criteria": {
+    "Full refund": "Accept the return and refund the customer's payment in full.",
+    "Store credit": "Accept the return and issue credit for the customer to spend in the store.",
+    "Reject": "Do not accept the return."
+  }
+}

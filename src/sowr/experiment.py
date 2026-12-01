@@ -26,14 +26,21 @@ def load_dataset(path):
     return path.name, root, read_jsonl(path / "items.jsonl"), read_jsonl(path / "validation.jsonl")
 
 
-def load_or_build_tree(tree_file, generator, examples, root, width, depth, seed, chat):
-    """Each tree is written once and then reused for every input, condition and rerun."""
-    if tree_file.exists():
-        return json.loads(tree_file.read_text())
-    tree = llm.build_tree(generator, examples, root, width, depth, seed, chat)
-    tree_file.parent.mkdir(parents=True, exist_ok=True)
-    tree_file.write_text(json.dumps(tree, ensure_ascii=False, indent=2))
-    return tree
+def load_or_write(path, write):
+    """Each tree or rewritten root is written once and then reused for every input, condition and rerun."""
+    if path.exists():
+        return json.loads(path.read_text())
+    written = write()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(written, ensure_ascii=False, indent=2))
+    return written
+
+
+def load_or_fail(path, write):
+    try:
+        return load_or_write(path, write)
+    except Exception as e:
+        return e
 
 
 def run(dataset_dir, generator_name, widths, max_depth, limit, out_dir,
@@ -45,14 +52,14 @@ def run(dataset_dir, generator_name, widths, max_depth, limit, out_dir,
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    trees = {}  # (width, seed) -> tree, or the exception that stopped it
-    for width in widths:
-        for seed in seeds:
-            tree_file = out_dir / "trees" / name / generator_name / f"w{width}-s{seed}.json"
-            try:
-                trees[width, seed] = load_or_build_tree(tree_file, generator, examples, root, width, max_depth, seed, chat)
-            except Exception as e:
-                trees[width, seed] = e
+    saved = out_dir / "trees" / name / generator_name
+    # each value is the tree or rewritten root, or the exception that stopped it
+    trees = {(width, seed): load_or_fail(saved / f"w{width}-s{seed}.json", lambda: llm.build_tree(
+                 generator, examples, root, width, max_depth, seed, chat))
+             for width in widths for seed in seeds}
+    rewritten = {seed: load_or_fail(saved / f"root-s{seed}.json", lambda: llm.rewrite_root(
+                     generator, examples, root, seed, chat))
+                 for seed in seeds}
 
     conditions = [c for d in range(1, max_depth + 1) for c in (("tree", d, "children"), ("context_only", d, None))]
     conditions += [("tree", max_depth, "subtree")] * (max_depth >= 2)
@@ -83,6 +90,14 @@ def run(dataset_dir, generator_name, widths, max_depth, limit, out_dir,
                 record("generator_only", answer=llm.answer_directly(generator, state, root, chat))
             except Exception as e:
                 record("generator_only", error=repr(e))
+
+            for seed, question in rewritten.items():
+                try:
+                    if isinstance(question, Exception):
+                        raise question
+                    record("rewritten_root", seed=seed, depth=0, answer=decide({"r": question}, state)["r"], calls=1)
+                except Exception as e:
+                    record("rewritten_root", seed=seed, depth=0, error=repr(e))
 
             for (width, seed), tree in trees.items():
                 for condition, depth, carry in conditions:

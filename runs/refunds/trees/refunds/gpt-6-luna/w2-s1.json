@@ -1,0 +1,93 @@
+{
+  "id": "r",
+  "question": {
+    "type": "choice",
+    "instructions": "Decide the outcome of this return request under the store's return policy. 1) A request without a receipt or an order number is rejected. 2) A defective item gets a full refund if it was bought at most 60 days before the message was sent; otherwise it is rejected. 3) A final-sale item that is not defective is rejected. 4) Any other item gets a full refund if it is unused and was bought at most 30 days before the message; store credit if it is used and was bought at most 30 days before, or unused and bought 31 to 45 days before; otherwise it is rejected.",
+    "criteria": {
+      "Full refund": "The customer gets their money back",
+      "Store credit": "The customer gets credit to spend in the store",
+      "Reject": "The return is not accepted"
+    }
+  },
+  "children": [
+    {
+      "id": "r_0",
+      "question": {
+        "type": "choice",
+        "instructions": "How is the item described in the return request?",
+        "criteria": {
+          "Defective": "The customer says the item arrived damaged or has another defect.",
+          "Final sale, not defective": "The item was marked final sale, and no defect is reported.",
+          "Unused": "The customer says the item is unused or still sealed, and no defect or final-sale status is reported.",
+          "Used or other": "The item is described as used, or its condition does not fit the other options."
+        }
+      },
+      "children": [
+        {
+          "id": "r_0_0",
+          "question": {
+            "type": "noul",
+            "instructions": "Does the customer report that the item arrived damaged or has another defect?",
+            "criteria": {
+              "true": "The customer reports damage or another defect.",
+              "false": "The customer does not report damage or another defect."
+            }
+          },
+          "children": []
+        },
+        {
+          "id": "r_0_1",
+          "question": {
+            "type": "noul",
+            "instructions": "Does the customer say the item was marked final sale?",
+            "criteria": {
+              "true": "The customer says the item was marked final sale.",
+              "false": "The customer does not say the item was marked final sale."
+            }
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "r_1",
+      "question": {
+        "type": "choice",
+        "instructions": "How long before the message was the item purchased? Compare the purchase date with the message's sent date.",
+        "criteria": {
+          "At most 30 days": "The purchase was made no more than 30 days before the message.",
+          "31–45 days": "The purchase was made 31 to 45 days before the message.",
+          "46–60 days": "The purchase was made 46 to 60 days before the message.",
+          "More than 60 days": "The purchase was made more than 60 days before the message.",
+          "Cannot determine": "The message does not provide enough information to compare the dates."
+        }
+      },
+      "children": [
+        {
+          "id": "r_1_0",
+          "question": {
+            "type": "noul",
+            "instructions": "Does the message explicitly state the date the item was purchased?",
+            "criteria": {
+              "true": "A purchase date is stated in the message.",
+              "false": "No purchase date is stated in the message."
+            }
+          },
+          "children": []
+        },
+        {
+          "id": "r_1_1",
+          "question": {
+            "type": "noul",
+            "instructions": "Does the message explicitly state when it was sent?",
+            "criteria": {
+              "true": "A sent date is stated in the message.",
+              "false": "No sent date is stated in the message."
+            }
+          },
+          "children": []
+        }
+      ]
+    }
+  ]
+}

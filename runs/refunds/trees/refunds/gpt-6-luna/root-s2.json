@@ -1,0 +1,9 @@
+{
+  "type": "choice",
+  "instructions": "Choose exactly one outcome using the rules below. Use the message date and purchase date to determine how many days before the message the item was bought; the day limits are inclusive. First, reject any request that provides neither a receipt nor an order number. If the request has a receipt or order number, apply these rules in order: (1) If the item is defective, give a full refund if it was bought no more than 60 days before the message; otherwise reject. (2) If the item is final sale and not defective, reject. (3) For all other items, give a full refund if the item is unused and was bought no more than 30 days before the message. Give store credit if it was used and bought no more than 30 days before the message, or if it was unused and bought 31–45 days before the message. Reject in all other cases. A defective item is handled by rule (1), even if it is final sale.",
+  "criteria": {
+    "Full refund": "Accept the return and refund the customer's payment in full.",
+    "Store credit": "Accept the return and provide credit for the customer to spend in the store.",
+    "Reject": "Do not accept the return."
+  }
+}

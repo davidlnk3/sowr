@@ -1,0 +1,168 @@
+{
+  "id": "r",
+  "question": {
+    "type": "choice",
+    "instructions": "Decide the outcome of this return request under the store's return policy. 1) A request without a receipt or an order number is rejected. 2) A defective item gets a full refund if it was bought at most 60 days before the message was sent; otherwise it is rejected. 3) A final-sale item that is not defective is rejected. 4) Any other item gets a full refund if it is unused and was bought at most 30 days before the message; store credit if it is used and was bought at most 30 days before, or unused and bought 31 to 45 days before; otherwise it is rejected.",
+    "criteria": {
+      "Full refund": "The customer gets their money back",
+      "Store credit": "The customer gets credit to spend in the store",
+      "Reject": "The return is not accepted"
+    }
+  },
+  "children": [
+    {
+      "id": "r_0",
+      "question": {
+        "type": "noul",
+        "instructions": "Does the message include a receipt or an order number?",
+        "criteria": {
+          "true": "A receipt or order number is mentioned.",
+          "false": "Neither a receipt nor an order number is mentioned."
+        }
+      },
+      "children": [
+        {
+          "id": "r_0_0",
+          "question": {
+            "type": "noul",
+            "instructions": "Does the message explicitly say that the customer has or includes a receipt?",
+            "criteria": {
+              "true": "A receipt is explicitly mentioned as available or provided.",
+              "false": "No receipt is explicitly mentioned as available or provided."
+            }
+          },
+          "children": []
+        },
+        {
+          "id": "r_0_1",
+          "question": {
+            "type": "noul",
+            "instructions": "Does the message explicitly state an order number?",
+            "criteria": {
+              "true": "A specific order number is stated.",
+              "false": "No specific order number is stated."
+            }
+          },
+          "children": []
+        },
+        {
+          "id": "r_0_2",
+          "question": {
+            "type": "noul",
+            "instructions": "Does the message mention an order confirmation as a purchase record?",
+            "criteria": {
+              "true": "An order confirmation is mentioned, whether paper or electronic.",
+              "false": "No order confirmation is mentioned."
+            }
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "r_1",
+      "question": {
+        "type": "noul",
+        "instructions": "Is the item described as defective and was it bought no more than 60 days before the message was sent?",
+        "criteria": {
+          "true": "The item is described as defective, and the purchase was within the 60-day period.",
+          "false": "The item is not described as defective, or the purchase was more than 60 days earlier."
+        }
+      },
+      "children": [
+        {
+          "id": "r_1_0",
+          "question": {
+            "type": "noul",
+            "instructions": "Does the message provide a receipt or an order number?",
+            "criteria": {
+              "true": "A receipt or order number is provided.",
+              "false": "Neither a receipt nor an order number is provided."
+            }
+          },
+          "children": []
+        },
+        {
+          "id": "r_1_1",
+          "question": {
+            "type": "choice",
+            "instructions": "How long before the message was the item purchased?",
+            "criteria": {
+              "0–30 days": "The purchase was no more than 30 days before the message.",
+              "31–45 days": "The purchase was 31 to 45 days before the message.",
+              "Over 45 days": "The purchase was more than 45 days before the message."
+            }
+          },
+          "children": []
+        },
+        {
+          "id": "r_1_2",
+          "question": {
+            "type": "choice",
+            "instructions": "Which description best matches the item's sale status and condition?",
+            "criteria": {
+              "Final sale": "The item was marked final sale.",
+              "Not final sale, unused": "The item was not marked final sale and is unused.",
+              "Not final sale, used": "The item was not marked final sale and is used."
+            }
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "r_2",
+      "question": {
+        "type": "choice",
+        "instructions": "For an item not described as defective, which category best describes its sale status, use, and purchase date relative to the message date?",
+        "criteria": {
+          "Final sale": "The item was sold as final sale.",
+          "Unused, within 30 days": "The item was not final sale, is unused, and was bought no more than 30 days earlier.",
+          "Used, within 30 days": "The item was not final sale, is used, and was bought no more than 30 days earlier.",
+          "Unused, 31–45 days": "The item was not final sale, is unused, and was bought 31 to 45 days earlier.",
+          "Other": "None of the above categories applies."
+        }
+      },
+      "children": [
+        {
+          "id": "r_2_0",
+          "question": {
+            "type": "noul",
+            "instructions": "Is the item described as having been sold as final sale?",
+            "criteria": {
+              "true": "The message explicitly says the item was sold as final sale.",
+              "false": "The message does not say the item was sold as final sale."
+            }
+          },
+          "children": []
+        },
+        {
+          "id": "r_2_1",
+          "question": {
+            "type": "noul",
+            "instructions": "Does the message indicate that the item is unused?",
+            "criteria": {
+              "true": "The item is explicitly described as unused or as not having been used.",
+              "false": "The item is described as used, or the message does not establish that it is unused."
+            }
+          },
+          "children": []
+        },
+        {
+          "id": "r_2_2",
+          "question": {
+            "type": "choice",
+            "instructions": "How long before the message date was the item purchased, based on the dates given?",
+            "criteria": {
+              "0–30 days": "The purchase was no more than 30 days before the message.",
+              "31–45 days": "The purchase was 31 to 45 days before the message.",
+              "More than 45 days": "The purchase was more than 45 days before the message.",
+              "Cannot determine": "The message does not provide enough information to calculate the interval."
+            }
+          },
+          "children": []
+        }
+      ]
+    }
+  ]
+}

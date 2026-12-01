@@ -1,0 +1,94 @@
+{
+  "id": "r",
+  "question": {
+    "type": "choice",
+    "instructions": "Decide the outcome of this return request under the store's return policy. 1) A request without a receipt or an order number is rejected. 2) A defective item gets a full refund if it was bought at most 60 days before the message was sent; otherwise it is rejected. 3) A final-sale item that is not defective is rejected. 4) Any other item gets a full refund if it is unused and was bought at most 30 days before the message; store credit if it is used and was bought at most 30 days before, or unused and bought 31 to 45 days before; otherwise it is rejected.",
+    "criteria": {
+      "Full refund": "The customer gets their money back",
+      "Store credit": "The customer gets credit to spend in the store",
+      "Reject": "The return is not accepted"
+    }
+  },
+  "children": [
+    {
+      "id": "r_0",
+      "question": {
+        "type": "noul",
+        "instructions": "Does the customer provide a receipt or an order number?",
+        "criteria": {
+          "true": "A receipt or order number is included.",
+          "false": "Neither a receipt nor an order number is included."
+        }
+      },
+      "children": [
+        {
+          "id": "r_0_0",
+          "question": {
+            "type": "noul",
+            "instructions": "Does the message mention that the customer has a receipt?",
+            "criteria": {
+              "true": "The customer says they have or provide a receipt.",
+              "false": "The customer does not mention having or providing a receipt."
+            }
+          },
+          "children": []
+        },
+        {
+          "id": "r_0_1",
+          "question": {
+            "type": "noul",
+            "instructions": "Does the message include an order number?",
+            "criteria": {
+              "true": "An order number is included in the message.",
+              "false": "No order number is included in the message."
+            }
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "r_1",
+      "question": {
+        "type": "choice",
+        "instructions": "What is the item's condition and sale status, as described by the customer?",
+        "criteria": {
+          "Defective": "The item is described as damaged or otherwise defective.",
+          "Final sale, not defective": "The item is identified as final sale and is not described as defective.",
+          "Other": "The item is not described as defective or as a non-defective final-sale item."
+        }
+      },
+      "children": [
+        {
+          "id": "r_1_0",
+          "question": {
+            "type": "choice",
+            "instructions": "What proof of purchase does the customer say they have?",
+            "criteria": {
+              "Receipt": "They have a paper or other receipt.",
+              "Order number": "They provide or refer to an order number.",
+              "Both": "They mention both a receipt and an order number.",
+              "Neither": "They mention neither a receipt nor an order number."
+            }
+          },
+          "children": []
+        },
+        {
+          "id": "r_1_1",
+          "question": {
+            "type": "choice",
+            "instructions": "How much time elapsed between the purchase date and the message date?",
+            "criteria": {
+              "0–30 days": "The purchase was made no more than 30 days before the message.",
+              "31–45 days": "The purchase was made 31 to 45 days before the message.",
+              "46–60 days": "The purchase was made 46 to 60 days before the message.",
+              "More than 60 days": "The purchase was made more than 60 days before the message.",
+              "Dates unclear": "The message does not provide enough information to determine the elapsed time."
+            }
+          },
+          "children": []
+        }
+      ]
+    }
+  ]
+}
