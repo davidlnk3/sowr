@@ -35,6 +35,7 @@ class GenerationFailed(Exception):
 
 
 _clients = {}
+SPENT = {"usd": 0.0}  # running total of what every Generator call cost, as reported by OpenRouter
 
 
 def chat(generator, messages, schema):
@@ -48,6 +49,7 @@ def chat(generator, messages, schema):
         response_format={"type": "json_schema", "json_schema": {"name": "reply", "strict": True, "schema": schema}},
         extra_body=generator.params,
     )
+    SPENT["usd"] += getattr(response.usage, "cost", None) or 0.0
     return response.choices[0].message.content
 
 

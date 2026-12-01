@@ -3,6 +3,7 @@ from functools import cache
 from perplexity import Perplexity
 
 DECIDER = "pplx-decider-flash-v1.2"
+SPENT = {"tokens": 0}  # running total of Decider input and output tokens; the API reports no price
 
 
 @cache
@@ -37,6 +38,7 @@ def normalize(raw):
 def answer_questions(questions, state, model=DECIDER):
     """Ask the Decider; return normalized answers by question id."""
     response = decide(state, questions, model)
+    SPENT["tokens"] += response.usage.input_tokens + response.usage.output_tokens
     return {qid: normalize(a.model_dump()) for qid, a in response.answers.items()}
 
 

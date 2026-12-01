@@ -13,13 +13,11 @@
     {
       "id": "r_0",
       "question": {
-        "type": "choice",
-        "instructions": "How is the item described in the return request?",
+        "type": "noul",
+        "instructions": "Does the message provide either a receipt or an order number?",
         "criteria": {
-          "Defective": "The customer says the item arrived damaged or has another defect.",
-          "Final sale, not defective": "The item was marked final sale, and no defect is reported.",
-          "Unused": "The customer says the item is unused or still sealed, and no defect or final-sale status is reported.",
-          "Used or other": "The item is described as used, or its condition does not fit the other options."
+          "true": "A receipt or an order number is provided.",
+          "false": "Neither a receipt nor an order number is provided."
         }
       },
       "children": [
@@ -27,10 +25,10 @@
           "id": "r_0_0",
           "question": {
             "type": "noul",
-            "instructions": "Does the customer report that the item arrived damaged or has another defect?",
+            "instructions": "Does the message explicitly say the customer has or includes a receipt?",
             "criteria": {
-              "true": "The customer reports damage or another defect.",
-              "false": "The customer does not report damage or another defect."
+              "true": "The message explicitly indicates a receipt is available or provided.",
+              "false": "The message does not indicate that a receipt is available or provided."
             }
           },
           "children": []
@@ -39,10 +37,10 @@
           "id": "r_0_1",
           "question": {
             "type": "noul",
-            "instructions": "Does the customer say the item was marked final sale?",
+            "instructions": "Does the message include an order number?",
             "criteria": {
-              "true": "The customer says the item was marked final sale.",
-              "false": "The customer does not say the item was marked final sale."
+              "true": "An order number is stated in the message.",
+              "false": "No order number is stated in the message."
             }
           },
           "children": []
@@ -53,13 +51,11 @@
       "id": "r_1",
       "question": {
         "type": "choice",
-        "instructions": "How long before the message was the item purchased? Compare the purchase date with the message's sent date.",
+        "instructions": "Which description best fits the item's stated condition and sale status?",
         "criteria": {
-          "At most 30 days": "The purchase was made no more than 30 days before the message.",
-          "31–45 days": "The purchase was made 31 to 45 days before the message.",
-          "46–60 days": "The purchase was made 46 to 60 days before the message.",
-          "More than 60 days": "The purchase was made more than 60 days before the message.",
-          "Cannot determine": "The message does not provide enough information to compare the dates."
+          "defective": "The customer says the item is defective or arrived damaged.",
+          "final_sale": "The item is described as final sale, with no defect reported.",
+          "other": "Neither a defect nor final-sale status is stated."
         }
       },
       "children": [
@@ -67,10 +63,10 @@
           "id": "r_1_0",
           "question": {
             "type": "noul",
-            "instructions": "Does the message explicitly state the date the item was purchased?",
+            "instructions": "Does the message report that the item is defective or arrived damaged?",
             "criteria": {
-              "true": "A purchase date is stated in the message.",
-              "false": "No purchase date is stated in the message."
+              "true": "The customer explicitly reports a defect or damage.",
+              "false": "The customer does not report a defect or damage."
             }
           },
           "children": []
@@ -79,10 +75,10 @@
           "id": "r_1_1",
           "question": {
             "type": "noul",
-            "instructions": "Does the message explicitly state when it was sent?",
+            "instructions": "Does the message state that the item was sold as final sale?",
             "criteria": {
-              "true": "A sent date is stated in the message.",
-              "false": "No sent date is stated in the message."
+              "true": "The customer explicitly says the item was final sale.",
+              "false": "The customer does not say the item was final sale."
             }
           },
           "children": []

@@ -14,23 +14,22 @@
       "id": "r_0",
       "question": {
         "type": "choice",
-        "instructions": "Какое подтверждение покупки указано в сообщении?",
+        "instructions": "What proof of purchase does the message provide?",
         "criteria": {
-          "Есть": "Указана квитанция или номер заказа.",
-          "Нет": "Не указаны ни квитанция, ни номер заказа."
+          "Receipt": "The customer says they have a receipt.",
+          "Order number": "The message provides an order number or says the order confirmation is available.",
+          "Neither": "The message provides neither a receipt nor an order number."
         }
       },
       "children": [
         {
           "id": "r_0_0",
           "question": {
-            "type": "choice",
-            "instructions": "What proof of purchase is stated in the message?",
+            "type": "noul",
+            "instructions": "Does the message say the customer has a receipt?",
             "criteria": {
-              "Receipt": "A receipt is mentioned.",
-              "Order number": "An order number is mentioned.",
-              "Both": "Both a receipt and an order number are mentioned.",
-              "Neither": "Neither a receipt nor an order number is mentioned."
+              "true": "The customer explicitly says they have a receipt.",
+              "false": "The customer does not say they have a receipt."
             }
           },
           "children": []
@@ -38,13 +37,11 @@
         {
           "id": "r_0_1",
           "question": {
-            "type": "choice",
-            "instructions": "How is the item described with respect to its condition and sale status?",
+            "type": "noul",
+            "instructions": "Does the message provide an order number?",
             "criteria": {
-              "Defective": "The customer says the item is damaged or otherwise defective.",
-              "Final sale, not defective": "The item is described as final sale, with no defect reported.",
-              "Unused, not final sale": "The item is unused, with no defect or final-sale status reported.",
-              "Used, not final sale": "The item is used, with no defect or final-sale status reported."
+              "true": "An order number is included in the message.",
+              "false": "No order number is included in the message."
             }
           },
           "children": []
@@ -52,13 +49,11 @@
         {
           "id": "r_0_2",
           "question": {
-            "type": "choice",
-            "instructions": "How much time elapsed between the purchase date and the message date?",
+            "type": "noul",
+            "instructions": "Does the message say an order confirmation is available?",
             "criteria": {
-              "0–30 days": "The purchase was made no more than 30 days before the message.",
-              "31–45 days": "The purchase was made 31 to 45 days before the message.",
-              "46–60 days": "The purchase was made 46 to 60 days before the message.",
-              "More than 60 days": "The purchase was made more than 60 days before the message."
+              "true": "The customer says the order confirmation is available.",
+              "false": "The customer does not say the order confirmation is available."
             }
           },
           "children": []
@@ -69,11 +64,12 @@
       "id": "r_1",
       "question": {
         "type": "choice",
-        "instructions": "К какой категории относится товар по описанию?",
+        "instructions": "Which item condition and sale status does the message describe?",
         "criteria": {
-          "Дефектный": "Покупатель сообщает, что товар дефектный или повреждённый.",
-          "Финальная распродажа": "Товар не описан как дефектный, но указано, что он продавался как final sale.",
-          "Обычный": "Товар не описан как дефектный и не указан как final sale."
+          "Defective": "The customer reports that the item is damaged or otherwise defective.",
+          "Final sale, not defective": "The item is described as final sale, with no defect reported.",
+          "Unused": "The item is unused and no defect or final-sale status is reported.",
+          "Used": "The item has been used and no defect or final-sale status is reported."
         }
       },
       "children": [
@@ -81,10 +77,10 @@
           "id": "r_1_0",
           "question": {
             "type": "noul",
-            "instructions": "Сообщает ли покупатель, что товар дефектный или повреждённый?",
+            "instructions": "Does the message include a receipt or an order number?",
             "criteria": {
-              "true": "В сообщении прямо говорится о дефекте или повреждении товара.",
-              "false": "В сообщении не говорится, что товар дефектный или повреждённый."
+              "true": "A receipt or order number is explicitly mentioned.",
+              "false": "Neither a receipt nor an order number is mentioned."
             }
           },
           "children": []
@@ -92,11 +88,13 @@
         {
           "id": "r_1_1",
           "question": {
-            "type": "noul",
-            "instructions": "Указано ли, что товар продавался как final sale или окончательная распродажа?",
+            "type": "choice",
+            "instructions": "Which condition and sale status does the message describe?",
             "criteria": {
-              "true": "В сообщении прямо указано, что товар был продан как final sale или окончательная распродажа.",
-              "false": "В сообщении такого указания нет."
+              "Defective": "The customer reports that the item is damaged or otherwise defective.",
+              "Final sale, not defective": "The item is described as final sale, with no defect reported.",
+              "Unused": "The item is unused and no defect or final-sale status is reported.",
+              "Used": "The item has been used and no defect or final-sale status is reported."
             }
           },
           "children": []
@@ -104,11 +102,13 @@
         {
           "id": "r_1_2",
           "question": {
-            "type": "noul",
-            "instructions": "Описан ли товар как обычный, без указания на дефект, повреждение или статус final sale?",
+            "type": "choice",
+            "instructions": "How much time elapsed between the purchase date and the message date?",
             "criteria": {
-              "true": "Товар описан без упоминания дефекта, повреждения или статуса final sale.",
-              "false": "Указано, что товар дефектный или повреждённый, либо что он продавался как final sale."
+              "At most 30 days": "The purchase was no more than 30 days before the message.",
+              "31 to 45 days": "The purchase was 31 to 45 days before the message.",
+              "46 to 60 days": "The purchase was 46 to 60 days before the message.",
+              "More than 60 days": "The purchase was more than 60 days before the message."
             }
           },
           "children": []
@@ -118,29 +118,24 @@
     {
       "id": "r_2",
       "question": {
-        "type": "choice",
-        "instructions": "Каковы срок с покупки и состояние использования товара на дату сообщения?",
-        "criteria": {
-          "До 30 дней, не использовался": "С покупки прошло не более 30 дней; товар не использовался.",
-          "До 30 дней, использовался": "С покупки прошло не более 30 дней; товар использовался.",
-          "31–45 дней, не использовался": "С покупки прошло от 31 до 45 дней включительно; товар не использовался.",
-          "31–45 дней, использовался": "С покупки прошло от 31 до 45 дней включительно; товар использовался.",
-          "46–60 дней": "С покупки прошло от 46 до 60 дней включительно, независимо от использования.",
-          "Более 60 дней": "С покупки прошло более 60 дней."
-        }
+        "type": "score",
+        "instructions": "How much time elapsed between the purchase date and the message date?",
+        "criteria": [
+          "0–30 days: The purchase was made no more than 30 days before the message.",
+          "31–45 days: The purchase was made 31 to 45 days before the message.",
+          "46–60 days: The purchase was made 46 to 60 days before the message.",
+          "More than 60 days: The purchase was made over 60 days before the message."
+        ]
       },
       "children": [
         {
           "id": "r_2_0",
           "question": {
-            "type": "choice",
-            "instructions": "Какой интервал времени прошёл между датой покупки и датой сообщения?",
+            "type": "noul",
+            "instructions": "Is the message date later in the calendar year than the purchase date?",
             "criteria": {
-              "До 30 дней": "С покупки прошло не более 30 дней.",
-              "31–45 дней": "С покупки прошло от 31 до 45 дней включительно.",
-              "46–60 дней": "С покупки прошло от 46 до 60 дней включительно.",
-              "Более 60 дней": "С покупки прошло более 60 дней.",
-              "Невозможно определить": "По указанным датам нельзя определить интервал."
+              "true": "The message date falls in a later calendar year than the purchase date.",
+              "false": "The message date is in the same calendar year as, or an earlier calendar year than, the purchase date."
             }
           },
           "children": []
@@ -148,12 +143,11 @@
         {
           "id": "r_2_1",
           "question": {
-            "type": "choice",
-            "instructions": "Каково состояние использования товара на дату сообщения?",
+            "type": "noul",
+            "instructions": "Do the purchase date and message date fall in the same calendar month and year?",
             "criteria": {
-              "Не использовался": "Сообщение указывает, что товар не использовали.",
-              "Использовался": "Сообщение указывает, что товар использовали.",
-              "Неясно": "В сообщении недостаточно сведений об использовании."
+              "true": "Both dates fall in the same calendar month and year.",
+              "false": "The dates fall in different calendar months or years."
             }
           },
           "children": []
@@ -161,11 +155,12 @@
         {
           "id": "r_2_2",
           "question": {
-            "type": "noul",
-            "instructions": "Указаны ли в сообщении конкретные даты покупки и отправки сообщения, позволяющие вычислить прошедшее время?",
+            "type": "choice",
+            "instructions": "How do the day numbers of the purchase date and message date compare?",
             "criteria": {
-              "true": "Обе даты указаны достаточно точно для вычисления интервала.",
-              "false": "Одна или обе даты отсутствуют либо недостаточно точны."
+              "Message day later": "The message date's day number is greater than the purchase date's day number.",
+              "Same day number": "Both dates have the same day number.",
+              "Message day earlier": "The message date's day number is less than the purchase date's day number."
             }
           },
           "children": []

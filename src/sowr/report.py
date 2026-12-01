@@ -3,7 +3,13 @@
 import argparse
 import json
 from collections import defaultdict
+from pathlib import Path
 from statistics import mean
+
+
+def average(rows, key):
+    values = [r[key] for r in rows if r.get(key) is not None]
+    return mean(values) if values else None
 
 
 def summarize(rows):
@@ -32,7 +38,8 @@ def summarize(rows):
             "accuracy": mean(accuracies) if accuracies else None,
             "min": min(accuracies, default=None), "max": max(accuracies, default=None),
             "runs": len(runs), "items": len({r["item"] for r in ok}),
-            "calls": mean(calls) if (calls := [r["calls"] for r in ok if r["calls"] is not None]) else None,
+            "calls": average(ok, "calls"), "seconds": average(ok, "seconds"),
+            "generator_usd": average(ok, "generator_usd"), "decider_tokens": average(ok, "decider_tokens"),
             "wins": wins, "losses": losses, "errors": len(group) - len(ok),
         })
     return summaries
@@ -47,11 +54,23 @@ def main():
     def show(v, pct=False):
         return "-" if v is None else f"{v:.0%}" if pct else str(v)
 
-    header = ["condition", "width", "depth", "carry", "accuracy", "range", "runs", "items", "calls", "+/- vs baseline", "errors"]
+    def per_item(v, fmt):
+        return "-" if v is None else format(v, fmt)
+
+    header = ["condition", "width", "depth", "carry", "accuracy", "range", "runs", "items", "calls", "seconds",
+              "generator $", "decider tokens", "+/- vs baseline", "errors"]
     lines = [[s["condition"], show(s["width"]), show(s["depth"]), show(s["carry"]), show(s["accuracy"], True),
               f"{show(s['min'], True)}–{show(s['max'], True)}", str(s["runs"]), str(s["items"]),
-              "-" if s["calls"] is None else f"{s['calls']:.1f}", f"+{s['wins']}/-{s['losses']}", str(s["errors"])]
+              per_item(s["calls"], ".1f"), per_item(s["seconds"], ".2f"), per_item(s["generator_usd"], ".6f"),
+              per_item(s["decider_tokens"], ".0f"), f"+{s['wins']}/-{s['losses']}", str(s["errors"])]
              for s in sorted(summarize(rows), key=lambda s: -(s["accuracy"] or 0))]
     widths = [max(len(x) for x in col) for col in zip(header, *lines)]
     for line in [header, *lines]:
         print("  ".join(x.ljust(w) for x, w in zip(line, widths)))
+    print("\nseconds, generator $ and decider tokens are per item")
+
+    builds = Path(args.results).parent / "trees" / "builds.jsonl"
+    if builds.exists():
+        rows = [json.loads(line) for line in open(builds) if line.strip()]
+        print(f"One-time writing of {len(rows)} trees and rewritten roots: "
+              f"${sum(r['generator_usd'] for r in rows):.6f}, {sum(r['seconds'] for r in rows):.0f} s")

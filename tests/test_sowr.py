@@ -153,6 +153,8 @@ def test_run_writes_all_conditions_and_reuses_trees(tmp_path):
     # tree and context_only at depths 1 and 2, plus tree with subtree carry at depth 2
     assert len(rows) == 2 * (2 + 2 + 2 * 2 * 5)
     assert not any(r["error"] for r in rows)
+    assert all(r["seconds"] is not None and r["generator_usd"] == 0 for r in rows)
+    assert len((out / "trees" / "builds.jsonl").read_text().splitlines()) == 4 + 2
     trees = sorted(p.relative_to(out).as_posix() for p in out.rglob("*.json"))
     assert trees == sorted([f"trees/example/gpt-6-luna/w{w}-s{s}.json" for w in (1, 2) for s in (0, 1)]
                            + [f"trees/example/gpt-6-luna/root-s{s}.json" for s in (0, 1)])

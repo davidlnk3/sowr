@@ -14,10 +14,10 @@
       "id": "r_0",
       "question": {
         "type": "noul",
-        "instructions": "Does the message include a receipt or an order number?",
+        "instructions": "Does the customer provide a receipt or an order number?",
         "criteria": {
-          "true": "A receipt or order number is mentioned.",
-          "false": "Neither a receipt nor an order number is mentioned."
+          "true": "A receipt or order number is included in the message.",
+          "false": "Neither a receipt nor an order number is included."
         }
       },
       "children": [
@@ -25,10 +25,10 @@
           "id": "r_0_0",
           "question": {
             "type": "noul",
-            "instructions": "Does the message explicitly say that the customer has or includes a receipt?",
+            "instructions": "Does the message say the customer has a paper or physical receipt?",
             "criteria": {
-              "true": "A receipt is explicitly mentioned as available or provided.",
-              "false": "No receipt is explicitly mentioned as available or provided."
+              "true": "The customer explicitly says they have a paper or physical receipt.",
+              "false": "The customer does not say they have a paper or physical receipt."
             }
           },
           "children": []
@@ -37,10 +37,10 @@
           "id": "r_0_1",
           "question": {
             "type": "noul",
-            "instructions": "Does the message explicitly state an order number?",
+            "instructions": "Does the message include an explicit order number?",
             "criteria": {
-              "true": "A specific order number is stated.",
-              "false": "No specific order number is stated."
+              "true": "A specific order number appears in the message.",
+              "false": "No specific order number appears in the message."
             }
           },
           "children": []
@@ -49,10 +49,10 @@
           "id": "r_0_2",
           "question": {
             "type": "noul",
-            "instructions": "Does the message mention an order confirmation as a purchase record?",
+            "instructions": "Does the message mention an order confirmation as proof of purchase?",
             "criteria": {
-              "true": "An order confirmation is mentioned, whether paper or electronic.",
-              "false": "No order confirmation is mentioned."
+              "true": "The customer says an order confirmation is available or included.",
+              "false": "The customer does not mention an order confirmation."
             }
           },
           "children": []
@@ -62,22 +62,24 @@
     {
       "id": "r_1",
       "question": {
-        "type": "noul",
-        "instructions": "Is the item described as defective and was it bought no more than 60 days before the message was sent?",
-        "criteria": {
-          "true": "The item is described as defective, and the purchase was within the 60-day period.",
-          "false": "The item is not described as defective, or the purchase was more than 60 days earlier."
-        }
+        "type": "score",
+        "instructions": "How long before the message was the item purchased?",
+        "criteria": [
+          "0–30 days: The purchase was made no more than 30 days before the message.",
+          "31–45 days: The purchase was made 31 to 45 days before the message.",
+          "46–60 days: The purchase was made 46 to 60 days before the message.",
+          "More than 60 days: The purchase was made more than 60 days before the message."
+        ]
       },
       "children": [
         {
           "id": "r_1_0",
           "question": {
             "type": "noul",
-            "instructions": "Does the message provide a receipt or an order number?",
+            "instructions": "Is the date the message was sent explicitly stated in the input?",
             "criteria": {
-              "true": "A receipt or order number is provided.",
-              "false": "Neither a receipt nor an order number is provided."
+              "true": "A specific message-sent date is stated.",
+              "false": "No specific message-sent date is stated."
             }
           },
           "children": []
@@ -85,12 +87,11 @@
         {
           "id": "r_1_1",
           "question": {
-            "type": "choice",
-            "instructions": "How long before the message was the item purchased?",
+            "type": "noul",
+            "instructions": "Is the item’s purchase date explicitly stated in the input?",
             "criteria": {
-              "0–30 days": "The purchase was no more than 30 days before the message.",
-              "31–45 days": "The purchase was 31 to 45 days before the message.",
-              "Over 45 days": "The purchase was more than 45 days before the message."
+              "true": "A specific purchase date is stated.",
+              "false": "No specific purchase date is stated."
             }
           },
           "children": []
@@ -98,12 +99,11 @@
         {
           "id": "r_1_2",
           "question": {
-            "type": "choice",
-            "instructions": "Which description best matches the item's sale status and condition?",
+            "type": "noul",
+            "instructions": "Do the stated dates place the purchase on or before the message date?",
             "criteria": {
-              "Final sale": "The item was marked final sale.",
-              "Not final sale, unused": "The item was not marked final sale and is unused.",
-              "Not final sale, used": "The item was not marked final sale and is used."
+              "true": "The purchase date is on or before the message date.",
+              "false": "The purchase date is after the message date, or the dates are not stated clearly enough to establish their order."
             }
           },
           "children": []
@@ -114,13 +114,12 @@
       "id": "r_2",
       "question": {
         "type": "choice",
-        "instructions": "For an item not described as defective, which category best describes its sale status, use, and purchase date relative to the message date?",
+        "instructions": "Which description best fits the item's condition and sale status?",
         "criteria": {
-          "Final sale": "The item was sold as final sale.",
-          "Unused, within 30 days": "The item was not final sale, is unused, and was bought no more than 30 days earlier.",
-          "Used, within 30 days": "The item was not final sale, is used, and was bought no more than 30 days earlier.",
-          "Unused, 31–45 days": "The item was not final sale, is unused, and was bought 31 to 45 days earlier.",
-          "Other": "None of the above categories applies."
+          "Defective": "The item is reported as defective or damaged.",
+          "Nondefective final sale": "The item is not reported as defective and was sold as final sale.",
+          "Nondefective, unused, not final sale": "The item is not reported as defective or final sale and is unused.",
+          "Nondefective, used, not final sale": "The item is not reported as defective or final sale and has been used."
         }
       },
       "children": [
@@ -128,10 +127,10 @@
           "id": "r_2_0",
           "question": {
             "type": "noul",
-            "instructions": "Is the item described as having been sold as final sale?",
+            "instructions": "Does the message provide a receipt or an order number?",
             "criteria": {
-              "true": "The message explicitly says the item was sold as final sale.",
-              "false": "The message does not say the item was sold as final sale."
+              "true": "A receipt or an order number is provided.",
+              "false": "Neither a receipt nor an order number is provided."
             }
           },
           "children": []
@@ -139,11 +138,13 @@
         {
           "id": "r_2_1",
           "question": {
-            "type": "noul",
-            "instructions": "Does the message indicate that the item is unused?",
+            "type": "choice",
+            "instructions": "Which condition best describes the item based on the message?",
             "criteria": {
-              "true": "The item is explicitly described as unused or as not having been used.",
-              "false": "The item is described as used, or the message does not establish that it is unused."
+              "Defective": "The item is reported as defective or damaged.",
+              "Unused": "The item is described as unused, sealed, or still tagged, with no defect reported.",
+              "Used": "The item is described as used, with no defect reported.",
+              "Unclear": "The message does not establish whether the item is defective, unused, or used."
             }
           },
           "children": []
@@ -151,13 +152,11 @@
         {
           "id": "r_2_2",
           "question": {
-            "type": "choice",
-            "instructions": "How long before the message date was the item purchased, based on the dates given?",
+            "type": "noul",
+            "instructions": "Does the message say the item was sold as final sale?",
             "criteria": {
-              "0–30 days": "The purchase was no more than 30 days before the message.",
-              "31–45 days": "The purchase was 31 to 45 days before the message.",
-              "More than 45 days": "The purchase was more than 45 days before the message.",
-              "Cannot determine": "The message does not provide enough information to calculate the interval."
+              "true": "The message explicitly identifies the item as final sale.",
+              "false": "The message does not identify the item as final sale."
             }
           },
           "children": []

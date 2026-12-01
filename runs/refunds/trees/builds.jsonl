@@ -1,0 +1,9 @@
+{"file": "refunds/gpt-6-luna/w2-s0.json", "seconds": 9.947, "generator_usd": 0.0008228, "decider_tokens": 0}
+{"file": "refunds/gpt-6-luna/w2-s1.json", "seconds": 7.176, "generator_usd": 0.0005337, "decider_tokens": 0}
+{"file": "refunds/gpt-6-luna/w2-s2.json", "seconds": 9.726, "generator_usd": 0.0008278999999999999, "decider_tokens": 0}
+{"file": "refunds/gpt-6-luna/w3-s0.json", "seconds": 14.641, "generator_usd": 0.0011377999999999996, "decider_tokens": 0}
+{"file": "refunds/gpt-6-luna/w3-s1.json", "seconds": 13.31, "generator_usd": 0.0011440000000000005, "decider_tokens": 0}
+{"file": "refunds/gpt-6-luna/w3-s2.json", "seconds": 10.853, "generator_usd": 0.000971099999999999, "decider_tokens": 0}
+{"file": "refunds/gpt-6-luna/root-s0.json", "seconds": 10.237, "generator_usd": 0.00021399999999999978, "decider_tokens": 0}
+{"file": "refunds/gpt-6-luna/root-s1.json", "seconds": 11.057, "generator_usd": 0.00024300000000000016, "decider_tokens": 0}
+{"file": "refunds/gpt-6-luna/root-s2.json", "seconds": 9.849, "generator_usd": 0.0002329999999999997, "decider_tokens": 0}

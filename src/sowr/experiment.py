@@ -7,9 +7,10 @@ A dataset is a directory with:
 """
 
 import json
+import time
 from pathlib import Path
 
-from . import llm
+from . import decision, llm
 from .decision import DECIDER, answer_questions
 from .tree import answer_tree, considerations, truncate
 
@@ -26,13 +27,26 @@ def load_dataset(path):
     return path.name, root, read_jsonl(path / "items.jsonl"), read_jsonl(path / "validation.jsonl")
 
 
+def measured(work):
+    """Run work() and return its result with how long it took and what it cost."""
+    start, usd, tokens = time.perf_counter(), llm.SPENT["usd"], decision.SPENT["tokens"]
+    result = work()
+    return result, {"seconds": round(time.perf_counter() - start, 3),
+                    "generator_usd": llm.SPENT["usd"] - usd, "decider_tokens": decision.SPENT["tokens"] - tokens}
+
+
 def load_or_write(path, write):
-    """Each tree or rewritten root is written once and then reused for every input, condition and rerun."""
+    """Each tree or rewritten root is written once and then reused for every input, condition and rerun.
+
+    What writing it cost is appended to trees/builds.jsonl.
+    """
     if path.exists():
         return json.loads(path.read_text())
-    written = write()
+    written, cost = measured(write)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(written, ensure_ascii=False, indent=2))
+    with open(path.parents[2] / "builds.jsonl", "a") as builds:
+        builds.write(json.dumps({"file": path.relative_to(path.parents[2]).as_posix(), **cost}) + "\n")
     return written
 
 
@@ -69,25 +83,28 @@ def run(dataset_dir, generator_name, widths, max_depth, limit, out_dir,
             state = item["state"]
 
             def record(condition, width=None, seed=None, depth=None, carry=None, repeat=None,
-                       answer=None, calls=None, error=None):
+                       answer=None, calls=None, error=None, cost=None):
                 row = {
                     "dataset": name, "item": item["id"], "label": item["label"], "condition": condition,
                     "decider": decider, "generator": generator_name, "width": width, "seed": seed,
                     "depth": depth, "carry": carry, "repeat": repeat, "answer": answer and answer.get("answer"),
                     "confidence": answer and answer.get("confidence"), "calls": calls, "error": error,
+                    **(cost or {"seconds": None, "generator_usd": None, "decider_tokens": None}),
                 }
                 results.write(json.dumps(row, ensure_ascii=False) + "\n")
                 results.flush()
 
             for r in range(baseline_repeats):
                 try:
-                    answers, calls = answer_tree({"id": "r", "question": root, "children": []}, state, decide)
-                    record("baseline", depth=0, repeat=r, answer=answers["r"], calls=calls)
+                    (answers, calls), cost = measured(lambda: answer_tree(
+                        {"id": "r", "question": root, "children": []}, state, decide))
+                    record("baseline", depth=0, repeat=r, answer=answers["r"], calls=calls, cost=cost)
                 except Exception as e:
                     record("baseline", depth=0, repeat=r, error=repr(e))
 
             try:
-                record("generator_only", answer=llm.answer_directly(generator, state, root, chat))
+                answer, cost = measured(lambda: llm.answer_directly(generator, state, root, chat))
+                record("generator_only", answer=answer, cost=cost)
             except Exception as e:
                 record("generator_only", error=repr(e))
 
@@ -95,7 +112,8 @@ def run(dataset_dir, generator_name, widths, max_depth, limit, out_dir,
                 try:
                     if isinstance(question, Exception):
                         raise question
-                    record("rewritten_root", seed=seed, depth=0, answer=decide({"r": question}, state)["r"], calls=1)
+                    answers, cost = measured(lambda: decide({"r": question}, state))
+                    record("rewritten_root", seed=seed, depth=0, answer=answers["r"], calls=1, cost=cost)
                 except Exception as e:
                     record("rewritten_root", seed=seed, depth=0, error=repr(e))
 
@@ -107,10 +125,11 @@ def run(dataset_dir, generator_name, widths, max_depth, limit, out_dir,
                     shallow = truncate(tree, depth)
                     try:
                         if condition == "context_only":
-                            answers = decide({"r": root}, {**state, "considerations": considerations(shallow)})
-                            record(condition, width, seed, depth, answer=answers["r"], calls=1)
+                            answers, cost = measured(lambda: decide(
+                                {"r": root}, {**state, "considerations": considerations(shallow)}))
+                            record(condition, width, seed, depth, answer=answers["r"], calls=1, cost=cost)
                         else:
-                            answers, calls = answer_tree(shallow, state, decide, carry)
-                            record(condition, width, seed, depth, carry, answer=answers["r"], calls=calls)
+                            (answers, calls), cost = measured(lambda: answer_tree(shallow, state, decide, carry))
+                            record(condition, width, seed, depth, carry, answer=answers["r"], calls=calls, cost=cost)
                     except Exception as e:
                         record(condition, width, seed, depth, carry, error=repr(e))

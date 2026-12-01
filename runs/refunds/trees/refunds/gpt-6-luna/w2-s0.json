@@ -13,24 +13,24 @@
     {
       "id": "r_0",
       "question": {
-        "type": "score",
-        "instructions": "How long before the message was the item purchased?",
-        "criteria": [
-          "0–30 days: The purchase was within the 30 days before the message.",
-          "31–45 days: The purchase was 31 to 45 days before the message.",
-          "46–60 days: The purchase was 46 to 60 days before the message.",
-          "More than 60 days: The purchase was more than 60 days before the message."
-        ]
+        "type": "choice",
+        "instructions": "What evidence of purchase does the customer provide?",
+        "criteria": {
+          "Receipt": "A paper or other purchase receipt is mentioned.",
+          "Order number": "An order number is provided.",
+          "Both": "Both a receipt and an order number are mentioned.",
+          "Neither": "No receipt or order number is mentioned."
+        }
       },
       "children": [
         {
           "id": "r_0_0",
           "question": {
             "type": "noul",
-            "instructions": "Does the message explicitly state the date it was sent?",
+            "instructions": "Does the message mention a paper or other purchase receipt?",
             "criteria": {
-              "true": "A sent date is explicitly stated in the message.",
-              "false": "No sent date is explicitly stated in the message."
+              "true": "A paper or other purchase receipt is mentioned.",
+              "false": "No paper or other purchase receipt is mentioned."
             }
           },
           "children": []
@@ -39,10 +39,10 @@
           "id": "r_0_1",
           "question": {
             "type": "noul",
-            "instructions": "Does the message explicitly state when the item was purchased?",
+            "instructions": "Does the message provide an order number?",
             "criteria": {
-              "true": "A purchase date is explicitly stated in the message.",
-              "false": "No purchase date is explicitly stated in the message."
+              "true": "An order number is provided.",
+              "false": "No order number is provided."
             }
           },
           "children": []
@@ -55,10 +55,11 @@
         "type": "choice",
         "instructions": "Which description best fits the item's condition and sale status?",
         "criteria": {
-          "Defective": "The customer reports that the item is defective or arrived damaged.",
-          "Final sale, not defective": "The item was marked final sale and is not reported as defective.",
-          "Unused, not final sale": "The item is unused and is not reported as final sale.",
-          "Used, not final sale": "The item has been used and is not reported as final sale."
+          "Defective": "The customer reports that the item is damaged or otherwise defective.",
+          "Final sale": "The item is described as final sale and is not reported as defective.",
+          "Unused, not final sale": "The item is unused, is not described as final sale, and is not reported as defective.",
+          "Used, not final sale": "The item is used, is not described as final sale, and is not reported as defective.",
+          "Unclear": "The message does not establish any of the other descriptions."
         }
       },
       "children": [
@@ -66,10 +67,10 @@
           "id": "r_1_0",
           "question": {
             "type": "noul",
-            "instructions": "Does the message report that the item is defective or arrived damaged?",
+            "instructions": "Does the message report that the item is damaged or otherwise defective?",
             "criteria": {
-              "true": "The customer reports a defect or damage on arrival.",
-              "false": "The customer does not report a defect or damage on arrival."
+              "true": "The customer reports damage or another defect.",
+              "false": "The customer does not report damage or another defect."
             }
           },
           "children": []
@@ -78,12 +79,13 @@
           "id": "r_1_1",
           "question": {
             "type": "choice",
-            "instructions": "Which sale-status and usage details does the message provide?",
+            "instructions": "Which description best fits the item's use and sale status, apart from whether it is defective?",
             "criteria": {
-              "Final sale": "The item was marked or identified as final sale.",
-              "Unused": "The item is described as unused, and no final-sale status is mentioned.",
-              "Used": "The item is described as used, and no final-sale status is mentioned.",
-              "Unclear": "The message does not establish whether the item is final sale, unused, or used."
+              "Unused, final sale": "The item is described as unused and as final sale.",
+              "Unused, not final sale": "The item is described as unused, with no final-sale status stated.",
+              "Used, final sale": "The item is described as used and as final sale.",
+              "Used, not final sale": "The item is described as used, with no final-sale status stated.",
+              "Unclear": "The message does not establish its use or final-sale status."
             }
           },
           "children": []
