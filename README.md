@@ -13,7 +13,7 @@
 
 A research project on whether a fast decision model (the *Decider*) gets better when it first answers simpler sub-decisions.
 
-A light LLM (the *Generator*) writes a tree of sub-decisions under a root decision once, from the root decision and a few unlabeled example inputs. The tree has a set **width** (children per node) and **depth** (levels below the root). It is then reused for every input: the Decider answers it bottom-up, so answering stays on fast Decider calls only. Each parent is answered with its children's answers and confidences passed in as extra context, and the root decision is answered last. The experiment compares this against the Decider alone, the Generator alone, and the Decider with the sub-decisions given as context but not answered, across a width × depth grid.
+A light LLM (the *Generator*) writes a tree of sub-decisions under a root decision once, from the root decision and a few unlabeled example inputs. The tree has a set **width** (children per node) and **depth** (levels below the root). It is then reused for every input: the Decider answers it bottom-up, so answering stays on fast Decider calls only. Each parent is answered with its children's answers and confidences passed in as extra context, and the root decision is answered last. The experiment compares this against the Decider alone, the Decider with a root decision rewritten by the Generator, the Generator alone, and the Decider with the sub-decisions given as context but not answered, across a width × depth grid.
 
 See [GLOSSARY.md](GLOSSARY.md) for terms and [docs/adr/](docs/adr/) for design decisions.
 
@@ -30,6 +30,7 @@ Then run:
 
 ```sh
 uv run --env-file .env sowr datasets/example --baseline-repeats 3
+uv run sowr-report runs/results.jsonl   # accuracy per condition
 uv run pytest
 ```
 

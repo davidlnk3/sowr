@@ -1,0 +1,171 @@
+{
+  "id": "r",
+  "question": {
+    "type": "choice",
+    "instructions": "Decide the outcome of this return request under the store's return policy. 1) A request without a receipt or an order number is rejected. 2) A defective item gets a full refund if it was bought at most 60 days before the message was sent; otherwise it is rejected. 3) A final-sale item that is not defective is rejected. 4) Any other item gets a full refund if it is unused and was bought at most 30 days before the message; store credit if it is used and was bought at most 30 days before, or unused and bought 31 to 45 days before; otherwise it is rejected.",
+    "criteria": {
+      "Full refund": "The customer gets their money back",
+      "Store credit": "The customer gets credit to spend in the store",
+      "Reject": "The return is not accepted"
+    }
+  },
+  "children": [
+    {
+      "id": "r_0",
+      "question": {
+        "type": "choice",
+        "instructions": "What proof of purchase does the message provide?",
+        "criteria": {
+          "Receipt": "The customer says they have a receipt.",
+          "Order number": "The message provides an order number or says the order confirmation is available.",
+          "Neither": "The message provides neither a receipt nor an order number."
+        }
+      },
+      "children": [
+        {
+          "id": "r_0_0",
+          "question": {
+            "type": "noul",
+            "instructions": "Does the message say the customer has a receipt?",
+            "criteria": {
+              "true": "The customer explicitly says they have a receipt.",
+              "false": "The customer does not say they have a receipt."
+            }
+          },
+          "children": []
+        },
+        {
+          "id": "r_0_1",
+          "question": {
+            "type": "noul",
+            "instructions": "Does the message provide an order number?",
+            "criteria": {
+              "true": "An order number is included in the message.",
+              "false": "No order number is included in the message."
+            }
+          },
+          "children": []
+        },
+        {
+          "id": "r_0_2",
+          "question": {
+            "type": "noul",
+            "instructions": "Does the message say an order confirmation is available?",
+            "criteria": {
+              "true": "The customer says the order confirmation is available.",
+              "false": "The customer does not say the order confirmation is available."
+            }
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "r_1",
+      "question": {
+        "type": "choice",
+        "instructions": "Which item condition and sale status does the message describe?",
+        "criteria": {
+          "Defective": "The customer reports that the item is damaged or otherwise defective.",
+          "Final sale, not defective": "The item is described as final sale, with no defect reported.",
+          "Unused": "The item is unused and no defect or final-sale status is reported.",
+          "Used": "The item has been used and no defect or final-sale status is reported."
+        }
+      },
+      "children": [
+        {
+          "id": "r_1_0",
+          "question": {
+            "type": "noul",
+            "instructions": "Does the message include a receipt or an order number?",
+            "criteria": {
+              "true": "A receipt or order number is explicitly mentioned.",
+              "false": "Neither a receipt nor an order number is mentioned."
+            }
+          },
+          "children": []
+        },
+        {
+          "id": "r_1_1",
+          "question": {
+            "type": "choice",
+            "instructions": "Which condition and sale status does the message describe?",
+            "criteria": {
+              "Defective": "The customer reports that the item is damaged or otherwise defective.",
+              "Final sale, not defective": "The item is described as final sale, with no defect reported.",
+              "Unused": "The item is unused and no defect or final-sale status is reported.",
+              "Used": "The item has been used and no defect or final-sale status is reported."
+            }
+          },
+          "children": []
+        },
+        {
+          "id": "r_1_2",
+          "question": {
+            "type": "choice",
+            "instructions": "How much time elapsed between the purchase date and the message date?",
+            "criteria": {
+              "At most 30 days": "The purchase was no more than 30 days before the message.",
+              "31 to 45 days": "The purchase was 31 to 45 days before the message.",
+              "46 to 60 days": "The purchase was 46 to 60 days before the message.",
+              "More than 60 days": "The purchase was more than 60 days before the message."
+            }
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "r_2",
+      "question": {
+        "type": "score",
+        "instructions": "How much time elapsed between the purchase date and the message date?",
+        "criteria": [
+          "0–30 days: The purchase was made no more than 30 days before the message.",
+          "31–45 days: The purchase was made 31 to 45 days before the message.",
+          "46–60 days: The purchase was made 46 to 60 days before the message.",
+          "More than 60 days: The purchase was made over 60 days before the message."
+        ]
+      },
+      "children": [
+        {
+          "id": "r_2_0",
+          "question": {
+            "type": "noul",
+            "instructions": "Is the message date later in the calendar year than the purchase date?",
+            "criteria": {
+              "true": "The message date falls in a later calendar year than the purchase date.",
+              "false": "The message date is in the same calendar year as, or an earlier calendar year than, the purchase date."
+            }
+          },
+          "children": []
+        },
+        {
+          "id": "r_2_1",
+          "question": {
+            "type": "noul",
+            "instructions": "Do the purchase date and message date fall in the same calendar month and year?",
+            "criteria": {
+              "true": "Both dates fall in the same calendar month and year.",
+              "false": "The dates fall in different calendar months or years."
+            }
+          },
+          "children": []
+        },
+        {
+          "id": "r_2_2",
+          "question": {
+            "type": "choice",
+            "instructions": "How do the day numbers of the purchase date and message date compare?",
+            "criteria": {
+              "Message day later": "The message date's day number is greater than the purchase date's day number.",
+              "Same day number": "Both dates have the same day number.",
+              "Message day earlier": "The message date's day number is less than the purchase date's day number."
+            }
+          },
+          "children": []
+        }
+      ]
+    }
+  ]
+}

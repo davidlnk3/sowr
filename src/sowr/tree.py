@@ -3,6 +3,9 @@
 A tree node is a dict: {"id": str, "question": <Decider question>, "children": [nodes]}.
 """
 
+from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
+
 
 def truncate(node, depth):
     """Return a copy of the tree with only `depth` levels of sub-decisions."""
@@ -27,17 +30,21 @@ def answer_tree(tree, state, decide, carry="children"):
     Each sibling group at the deepest level is answered in one call. Every decision
     above it gets its own call, with its carried decisions added to `state`:
     its direct children's (carry="children") or all its descendants' (carry="subtree").
+    Sibling subtrees don't depend on each other, so they are answered in parallel.
 
     `decide(questions, state)` returns {id: {"answer", "confidence", ...}}.
     Returns (answers by node id, number of Decider calls).
     """
     answers = {}
     calls = 0
+    lock = Lock()
 
     def ask(nodes, node_state):
         nonlocal calls
-        calls += 1
-        answers.update(decide({n["id"]: n["question"] for n in nodes}, node_state))
+        result = decide({n["id"]: n["question"] for n in nodes}, node_state)
+        with lock:
+            calls += 1
+            answers.update(result)
 
     def carried(n):
         a = answers[n["id"]]
@@ -49,8 +56,8 @@ def answer_tree(tree, state, decide, carry="children"):
             ask([node], state)
             return
         if children[0]["children"]:
-            for child in children:
-                solve(child)
+            with ThreadPoolExecutor(len(children)) as pool:
+                list(pool.map(solve, children))  # list() re-raises any error
         else:
             ask(children, state)
         sources = children if carry == "children" else list(descendants(node))

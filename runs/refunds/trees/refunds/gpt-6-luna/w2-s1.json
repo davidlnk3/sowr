@@ -1,0 +1,89 @@
+{
+  "id": "r",
+  "question": {
+    "type": "choice",
+    "instructions": "Decide the outcome of this return request under the store's return policy. 1) A request without a receipt or an order number is rejected. 2) A defective item gets a full refund if it was bought at most 60 days before the message was sent; otherwise it is rejected. 3) A final-sale item that is not defective is rejected. 4) Any other item gets a full refund if it is unused and was bought at most 30 days before the message; store credit if it is used and was bought at most 30 days before, or unused and bought 31 to 45 days before; otherwise it is rejected.",
+    "criteria": {
+      "Full refund": "The customer gets their money back",
+      "Store credit": "The customer gets credit to spend in the store",
+      "Reject": "The return is not accepted"
+    }
+  },
+  "children": [
+    {
+      "id": "r_0",
+      "question": {
+        "type": "noul",
+        "instructions": "Does the message provide either a receipt or an order number?",
+        "criteria": {
+          "true": "A receipt or an order number is provided.",
+          "false": "Neither a receipt nor an order number is provided."
+        }
+      },
+      "children": [
+        {
+          "id": "r_0_0",
+          "question": {
+            "type": "noul",
+            "instructions": "Does the message explicitly say the customer has or includes a receipt?",
+            "criteria": {
+              "true": "The message explicitly indicates a receipt is available or provided.",
+              "false": "The message does not indicate that a receipt is available or provided."
+            }
+          },
+          "children": []
+        },
+        {
+          "id": "r_0_1",
+          "question": {
+            "type": "noul",
+            "instructions": "Does the message include an order number?",
+            "criteria": {
+              "true": "An order number is stated in the message.",
+              "false": "No order number is stated in the message."
+            }
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "r_1",
+      "question": {
+        "type": "choice",
+        "instructions": "Which description best fits the item's stated condition and sale status?",
+        "criteria": {
+          "defective": "The customer says the item is defective or arrived damaged.",
+          "final_sale": "The item is described as final sale, with no defect reported.",
+          "other": "Neither a defect nor final-sale status is stated."
+        }
+      },
+      "children": [
+        {
+          "id": "r_1_0",
+          "question": {
+            "type": "noul",
+            "instructions": "Does the message report that the item is defective or arrived damaged?",
+            "criteria": {
+              "true": "The customer explicitly reports a defect or damage.",
+              "false": "The customer does not report a defect or damage."
+            }
+          },
+          "children": []
+        },
+        {
+          "id": "r_1_1",
+          "question": {
+            "type": "noul",
+            "instructions": "Does the message state that the item was sold as final sale?",
+            "criteria": {
+              "true": "The customer explicitly says the item was final sale.",
+              "false": "The customer does not say the item was final sale."
+            }
+          },
+          "children": []
+        }
+      ]
+    }
+  ]
+}

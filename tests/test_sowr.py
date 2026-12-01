@@ -5,6 +5,7 @@ import pytest
 from sowr import llm
 from sowr.decision import normalize
 from sowr.experiment import run
+from sowr.report import summarize
 from sowr.tree import answer_tree, considerations, truncate
 
 ROOT = {"type": "choice", "instructions": "root?", "criteria": {"a": "A", "b": "B"}}
@@ -83,7 +84,7 @@ def test_call_pattern_and_children_carry():
     answers, calls = answer_tree(tree, {"x": 1}, decide)
     # 3 leaf sibling groups + 3 middle nodes + root
     assert calls == 7
-    leaf_groups = [ids for ids, _ in decide.calls if len(ids) == 3]
+    leaf_groups = sorted(ids for ids, _ in decide.calls if len(ids) == 3)
     assert leaf_groups == [["r_0_0", "r_0_1", "r_0_2"], ["r_1_0", "r_1_1", "r_1_2"], ["r_2_0", "r_2_1", "r_2_2"]]
     assert all("carried_decisions" not in s for ids, s in decide.calls if len(ids) == 3)
     ids, root_state = decide.calls[-1]
@@ -141,19 +142,22 @@ def test_run_writes_all_conditions_and_reuses_trees(tmp_path):
     seen_examples = []
 
     def chat(generator, messages, schema):
-        if schema is llm.SUB_DECISIONS_SCHEMA:
+        if schema is not llm.ANSWER_SCHEMA:
             seen_examples.append(json.loads(messages[1]["content"])["example_inputs"])
         return fake_chat_for_any_width()(generator, messages, schema)
 
     decider = FakeDecider()
     run(*args, seeds=(0, 1), decide=decider, chat=chat)
     rows = [json.loads(line) for line in (out / "results.jsonl").read_text().splitlines()]
-    # per item: baseline + generator_only + per (width, seed):
+    # per item: baseline + generator_only + rewritten_root per seed + per (width, seed):
     # tree and context_only at depths 1 and 2, plus tree with subtree carry at depth 2
-    assert len(rows) == 2 * (2 + 2 * 2 * 5)
+    assert len(rows) == 2 * (2 + 2 + 2 * 2 * 5)
     assert not any(r["error"] for r in rows)
+    assert all(r["seconds"] is not None and r["generator_usd"] == 0 for r in rows)
+    assert len((out / "trees" / "builds.jsonl").read_text().splitlines()) == 4 + 2
     trees = sorted(p.relative_to(out).as_posix() for p in out.rglob("*.json"))
-    assert trees == [f"trees/example/gpt-6-luna/w{w}-s{s}.json" for w in (1, 2) for s in (0, 1)]
+    assert trees == sorted([f"trees/example/gpt-6-luna/w{w}-s{s}.json" for w in (1, 2) for s in (0, 1)]
+                           + [f"trees/example/gpt-6-luna/root-s{s}.json" for s in (0, 1)])
     # trees are written from validation inputs only, once per (width, seed), not per item
     assert all(e == validation for e in seen_examples)
     context_calls = [s for ids, s in decider.calls if "considerations" in s]
@@ -173,7 +177,33 @@ def fake_chat_for_any_width():
     def chat(generator, messages, schema):
         if schema is llm.ANSWER_SCHEMA:
             return json.dumps({"answer": "Cosmetic"})
+        if "criteria" in schema["properties"]:  # rewrite_root
+            labels = schema["properties"]["criteria"]["required"]
+            return json.dumps({"instructions": "better root?", "criteria": {k: f"{k}!" for k in labels}})
         width = int(messages[0]["content"].split("Write exactly ")[1].split()[0])
         return fake_chat(width)(generator, messages, schema)
 
     return chat
+
+
+def test_rewrite_root_keeps_labels_and_retries():
+    replies = iter([
+        json.dumps({"instructions": "better?", "criteria": {"a": "A!"}}),  # missing label b
+        json.dumps({"instructions": "better?", "criteria": {"b": "B!", "a": "A!"}}),
+    ])
+    rewritten = llm.rewrite_root(GEN, [], ROOT, seed=3, chat=lambda *a: next(replies))
+    assert rewritten == {"type": "choice", "instructions": "better?", "criteria": {"a": "A!", "b": "B!"}}
+
+
+def test_summarize_accuracy_range_and_wins():
+    def row(condition, item, answer, seed=None, repeat=None, label="a"):
+        return {"condition": condition, "item": item, "label": label, "answer": answer, "seed": seed,
+                "repeat": repeat, "width": None, "depth": None, "carry": None, "calls": 1, "error": None}
+
+    rows = [row("baseline", 1, "a", repeat=0), row("baseline", 2, "b", repeat=0),
+            row("tree", 1, "a", seed=0), row("tree", 2, "a", seed=0),
+            row("tree", 1, "b", seed=1), row("tree", 2, "b", seed=1)]
+    s = {x["condition"]: x for x in summarize(rows)}
+    assert s["baseline"]["accuracy"] == 0.5
+    assert (s["tree"]["accuracy"], s["tree"]["min"], s["tree"]["max"]) == (0.5, 0, 1)
+    assert (s["tree"]["wins"], s["tree"]["losses"]) == (1, 1)

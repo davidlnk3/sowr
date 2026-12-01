@@ -1,0 +1,97 @@
+{
+  "id": "r",
+  "question": {
+    "type": "choice",
+    "instructions": "Decide the outcome of this return request under the store's return policy. 1) A request without a receipt or an order number is rejected. 2) A defective item gets a full refund if it was bought at most 60 days before the message was sent; otherwise it is rejected. 3) A final-sale item that is not defective is rejected. 4) Any other item gets a full refund if it is unused and was bought at most 30 days before the message; store credit if it is used and was bought at most 30 days before, or unused and bought 31 to 45 days before; otherwise it is rejected.",
+    "criteria": {
+      "Full refund": "The customer gets their money back",
+      "Store credit": "The customer gets credit to spend in the store",
+      "Reject": "The return is not accepted"
+    }
+  },
+  "children": [
+    {
+      "id": "r_0",
+      "question": {
+        "type": "choice",
+        "instructions": "What condition and sale status does the customer report for the item?",
+        "criteria": {
+          "Defective": "The customer reports that the item is damaged or defective.",
+          "Unused, not final sale": "The item is unused and is not reported as final sale.",
+          "Used, not final sale": "The item has been used and is not reported as final sale.",
+          "Final sale, not defective": "The item is reported as final sale and is not reported as defective."
+        }
+      },
+      "children": [
+        {
+          "id": "r_0_0",
+          "question": {
+            "type": "noul",
+            "instructions": "Does the customer report that the item is damaged or defective?",
+            "criteria": {
+              "true": "The customer explicitly reports damage or a defect.",
+              "false": "The customer does not report damage or a defect."
+            }
+          },
+          "children": []
+        },
+        {
+          "id": "r_0_1",
+          "question": {
+            "type": "choice",
+            "instructions": "What usage or sale status does the customer report for the item?",
+            "criteria": {
+              "Unused, not final sale": "The customer says the item is unused, and does not report that it was final sale.",
+              "Used, not final sale": "The customer says the item has been used, and does not report that it was final sale.",
+              "Final sale": "The customer reports that the item was final sale."
+            }
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "r_1",
+      "question": {
+        "type": "score",
+        "instructions": "How long before the message was the item purchased? Compare the purchase date with the message date.",
+        "criteria": [
+          "0–30 days: The purchase was made no more than 30 days before the message.",
+          "31–45 days: The purchase was made 31 to 45 days before the message.",
+          "46–60 days: The purchase was made 46 to 60 days before the message.",
+          "More than 60 days: The purchase was made more than 60 days before the message."
+        ]
+      },
+      "children": [
+        {
+          "id": "r_1_0",
+          "question": {
+            "type": "score",
+            "instructions": "How long before the message was the item purchased? Compare the purchase date with the message date.",
+            "criteria": [
+              "0–30 days: The purchase was made no more than 30 days before the message.",
+              "31–45 days: The purchase was made 31 to 45 days before the message.",
+              "46–60 days: The purchase was made 46 to 60 days before the message.",
+              "More than 60 days: The purchase was made more than 60 days before the message."
+            ]
+          },
+          "children": []
+        },
+        {
+          "id": "r_1_1",
+          "question": {
+            "type": "choice",
+            "instructions": "What condition or sale status of the item does the customer report?",
+            "criteria": {
+              "Defective": "The customer says the item arrived damaged or has a defect.",
+              "Final sale": "The customer says the item was marked final sale, without reporting a defect.",
+              "Unused": "The customer says the item is unused and does not report that it was final sale.",
+              "Used": "The customer indicates the item has been used and does not report that it was defective or final sale."
+            }
+          },
+          "children": []
+        }
+      ]
+    }
+  ]
+}

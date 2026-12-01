@@ -57,6 +57,10 @@ _Avoid_: control, vanilla
 **Generator-only baseline**:
 The Generator answering the root decision directly, on the same input.
 
+**Rewritten-root baseline**:
+The Decider answering a clearer version of the root decision, which the Generator writes once from the same root decision and example inputs a tree is written from. It spends the Generator's help on a better question instead of on a tree.
+_Avoid_: better prompt, improved question
+
 **Context-only baseline**:
 The Decider answering the root decision with the tree's sub-decisions given as context but not answered. It separates the value of the decomposition from the value of answering it.
 _Avoid_: unanswered tree

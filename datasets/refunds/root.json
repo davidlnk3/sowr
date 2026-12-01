@@ -1,0 +1,9 @@
+{
+  "type": "choice",
+  "instructions": "Decide the outcome of this return request under the store's return policy. 1) A request without a receipt or an order number is rejected. 2) A defective item gets a full refund if it was bought at most 60 days before the message was sent; otherwise it is rejected. 3) A final-sale item that is not defective is rejected. 4) Any other item gets a full refund if it is unused and was bought at most 30 days before the message; store credit if it is used and was bought at most 30 days before, or unused and bought 31 to 45 days before; otherwise it is rejected.",
+  "criteria": {
+    "Full refund": "The customer gets their money back",
+    "Store credit": "The customer gets credit to spend in the store",
+    "Reject": "The return is not accepted"
+  }
+}
