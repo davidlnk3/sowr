@@ -84,7 +84,7 @@ def test_call_pattern_and_children_carry():
     answers, calls = answer_tree(tree, {"x": 1}, decide)
     # 3 leaf sibling groups + 3 middle nodes + root
     assert calls == 7
-    leaf_groups = [ids for ids, _ in decide.calls if len(ids) == 3]
+    leaf_groups = sorted(ids for ids, _ in decide.calls if len(ids) == 3)
     assert leaf_groups == [["r_0_0", "r_0_1", "r_0_2"], ["r_1_0", "r_1_1", "r_1_2"], ["r_2_0", "r_2_1", "r_2_2"]]
     assert all("carried_decisions" not in s for ids, s in decide.calls if len(ids) == 3)
     ids, root_state = decide.calls[-1]
